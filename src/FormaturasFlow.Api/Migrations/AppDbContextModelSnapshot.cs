@@ -684,6 +684,30 @@ namespace FormaturasFlow.Api.Migrations
                     b.ToTable("lancamentos_colaboradores", (string)null);
                 });
 
+            modelBuilder.Entity("FormaturasFlow.Api.Domain.LembreteBoleto", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("EnviadoEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ParcelaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Regra")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParcelaId", "Regra")
+                        .IsUnique();
+
+                    b.ToTable("lembretes_boleto", (string)null);
+                });
+
             modelBuilder.Entity("FormaturasFlow.Api.Domain.Parcela", b =>
                 {
                     b.Property<Guid>("Id")

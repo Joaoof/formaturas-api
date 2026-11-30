@@ -13,6 +13,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Parcela> Parcelas => Set<Parcela>();
     public DbSet<Despesa> Despesas => Set<Despesa>();
     public DbSet<WebhookEvent> WebhookEvents => Set<WebhookEvent>();
+    public DbSet<LembreteBoleto> LembretesBoleto => Set<LembreteBoleto>();
     public DbSet<Cobranca> Cobrancas => Set<Cobranca>();
     public DbSet<AgendaEvento> AgendaEventos => Set<AgendaEvento>();
     public DbSet<Colaborador> Colaboradores => Set<Colaborador>();
@@ -84,6 +85,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         {
             e.ToTable("webhook_events");
             e.HasIndex(x => new { x.Provider, x.EventId }).IsUnique();
+        });
+
+        b.Entity<LembreteBoleto>(e =>
+        {
+            e.ToTable("lembretes_boleto");
+            /*  Cada régua sai no máximo 1x por parcela.  */
+            e.HasIndex(x => new { x.ParcelaId, x.Regra }).IsUnique();
         });
 
         b.Entity<Cobranca>(e =>

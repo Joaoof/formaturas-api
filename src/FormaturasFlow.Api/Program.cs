@@ -31,6 +31,14 @@ builder.Services.Configure<FormaturasFlow.Api.Payments.AsaasOptions>(
 builder.Services.Configure<FormaturasFlow.Api.Payments.CoraOptions>(
     builder.Configuration.GetSection(FormaturasFlow.Api.Payments.CoraOptions.SectionName));
 
+/*  WhatsApp (Evolution) + robô de lembrete de boleto. Desligado até o .env
+    ter Evolution:Enabled/BaseUrl/ApiKey/Instance — o hosted service checa e
+    não faz nada sem configuração.  */
+builder.Services.Configure<FormaturasFlow.Api.Whatsapp.EvolutionOptions>(
+    builder.Configuration.GetSection(FormaturasFlow.Api.Whatsapp.EvolutionOptions.SectionName));
+builder.Services.AddHttpClient<FormaturasFlow.Api.Whatsapp.EvolutionWhatsappClient>();
+builder.Services.AddHostedService<FormaturasFlow.Api.Whatsapp.LembretesBoletoService>();
+
 var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("ConnectionStrings:Default ausente.");
 
