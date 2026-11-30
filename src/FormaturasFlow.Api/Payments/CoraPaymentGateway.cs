@@ -59,7 +59,7 @@ public sealed class CoraPaymentGateway(
                 {
                     channel = "EMAIL",
                     contact = req.Pagador.Email,
-                    rules   = new[] { "NOTIFY_TWO_DAYS_BEFORE_DUE_DATE", "NOTIFY_ON_DUE_DATE", "NOTIFY_WHEN_PAID" }
+                    rules   = new[] { "NOTIFY_FIVE_DAYS_BEFORE_DUE_DATE", "NOTIFY_ON_DUE_DATE", "NOTIFY_FIVE_DAYS_AFTER_DUE_DATE", "NOTIFY_WHEN_PAID" }
                 }
             }
         };
