@@ -9,6 +9,9 @@ volumes:
   postgres_data:
   caddy_data:
   caddy_config:
+  evo_instances:
+  evo_pg:
+  evo_redis:
 
 services:
   postgres:
@@ -66,6 +69,12 @@ services:
       Cora__WebhookUrlPublica: ${CORA_WEBHOOK_URL_PUBLICA:-}
       Cora__WebhookSecret: ${CORA_WEBHOOK_SECRET:-}
       Cors__Origins__0: ${CORS_ORIGIN_0:-http://localhost:5173}
+      Evolution__Enabled: ${EVOLUTION_ENABLED:-false}
+      Evolution__BaseUrl: ${EVOLUTION_BASE_URL:-http://evolution:8080}
+      Evolution__ApiKey: ${EVOLUTION_API_KEY:-}
+      Evolution__Instance: ${EVOLUTION_INSTANCE:-jm}
+      Evolution__HoraDisparo: ${EVOLUTION_HORA:-9}
+      Evolution__MaxPorDia: ${EVOLUTION_MAX_DIA:-10}
       TZ: America/Sao_Paulo
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
@@ -110,5 +119,61 @@ services:
       REPO_PASS: ${GHCR_TOKEN}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"
+
+  # ── WhatsApp (Evolution) para o robô de lembrete de boleto ────────────────
+  # `edge` = internet (fala com o WhatsApp); `internal` = fala com a API/banco/
+  # redis dela. A API alcança por http://evolution:8080 (mesma rede interna).
+  # Porta 8081 publicada só pra você abrir o painel e ler o QR Code na conexão.
+  evolution:
+    image: evoapicloud/evolution-api:latest
+    container_name: formaturas-evolution
+    restart: unless-stopped
+    networks: [edge, internal]
+    depends_on:
+      - evo-postgres
+      - evo-redis
+    ports:
+      - "8081:8080"
+    environment:
+      SERVER_URL: http://evolution:8080
+      AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY}
+      DATABASE_ENABLED: "true"
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://evo:evo@evo-postgres:5432/evolution?schema=public
+      DATABASE_CONNECTION_CLIENT_NAME: evolution
+      CACHE_REDIS_ENABLED: "true"
+      CACHE_REDIS_URI: redis://evo-redis:6379/0
+      CACHE_REDIS_PREFIX_KEY: evo
+      CACHE_LOCAL_ENABLED: "false"
+      TZ: America/Sao_Paulo
+    volumes:
+      - evo_instances:/evolution/instances
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"
+
+  evo-postgres:
+    image: postgres:16-alpine
+    container_name: formaturas-evo-postgres
+    restart: unless-stopped
+    networks: [internal]
+    environment:
+      POSTGRES_USER: evo
+      POSTGRES_PASSWORD: evo
+      POSTGRES_DB: evolution
+      TZ: America/Sao_Paulo
+    volumes:
+      - evo_pg:/var/lib/postgresql/data
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"
+
+  evo-redis:
+    image: redis:7-alpine
+    container_name: formaturas-evo-redis
+    restart: unless-stopped
+    networks: [internal]
+    volumes:
+      - evo_redis:/data
     labels:
       com.centurylinklabs.watchtower.enable: "false"
