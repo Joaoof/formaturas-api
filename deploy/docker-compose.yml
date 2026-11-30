@@ -134,8 +134,10 @@ services:
     depends_on:
       - evo-postgres
       - evo-redis
+    # Só no localhost da VPS: o painel/QR se acessa por túnel SSH, nunca exposto
+    # na internet (a API fala com a Evolution pela rede interna, sem porta).
     ports:
-      - "8081:8080"
+      - "127.0.0.1:8081:8080"
     environment:
       SERVER_URL: http://evolution:8080
       AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY}
